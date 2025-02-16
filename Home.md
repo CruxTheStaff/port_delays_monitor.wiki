@@ -60,3 +60,67 @@ flowchart TD
 ## Future Goals
 - Integrate machine learning models for predictive analytics.
 - Develop a dashboard for real-time port activity visualization.
+
+# Database Restructuring Update - 16/02/2025
+Completed Today
+
+### Database Structure Split
+Created separate managers for raw and processed data
+- `DatabaseRawManager`: Handles raw data storage (read-only after validation)
+- `DatabaseProcessedManager`: Handles processed data with proper types and relations
+
+### Testing Infrastructure
+- Implemented comprehensive test suite
+- Created test fixtures for both managers
+- Added integration tests for data processing
+- All tests passing
+
+### Data Standardization
+- Implemented proper type conversion
+
+
+# Data Conversion Table
+
+| Field | Raw Type | Processed Type | Conversion | Comments |
+|-------|----------|----------------|------------|----------|
+| `arrival` | String | ISODate | `pd.to_datetime(df['arrival'])` | Handle empty values with `NaT` |
+| `built` | String | Integer | `pd.to_numeric(df['built'], errors='coerce')` | Convert `NaN` → `NULL` |
+| `size_m` | String | Float | `df['size_m'].str.extract('(\d+)').astype(float)` | Extract number from string |
+| `event_type` | String | Category | `df['event_type'].map({'Arrival':1, 'Departure':0})` | Add new field, keep original |
+| `port` (events) | String | Foreign Key | Replace with `un_locode` from ports table | Use `$lookup` aggregation |
+| `timestamp` | String | ISODate | `datetime.strptime(ts, '%Y-%m-%d %H:%M')` | Handle incorrect formats with `try/except` |
+| `dwt_t`/`grt_t` | String | Float | `float(value) if value not in ['NaN', ''] else None` | Store as `NULL` for missing values |
+| `coordinates` | String | GeoJSON Point | `[float(longitude), float(latitude)]` | Use MongoDB geospatial queries |
+
+
+
+- Standardized event types to uppercase
+- Added validation for raw data
+
+### Current State
+- New database structure designed and tested
+- Code ready in db_structure_split branch
+- Main scraping continues to run with old structure
+
+## Next steps:
+1. Data Migration
+- Create migration script to transfer existing data
+- Test migration on small dataset
+- Full migration after successful testing
+
+
+### Collection Structure
+- **ports**: Main ports information
+- **vessels:** Vessel details
+- **events:** All port activities
+
+### Implementation Plan
+- Test migration script
+- Full database backup
+- Execute migration
+- Switch to new structure
+
+## ***Notes***
+- Raw data will be stored as-is and read only for historical reference
+- Processed data will have proper types and relations
+- Need to ensure no data loss during migration
