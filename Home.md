@@ -97,6 +97,51 @@ Created separate managers for raw and processed data
 - Standardized event types to uppercase
 - Added validation for raw data
 
+## Database Schema
+
+### **Ports (Main Ports)**
+| Field       | Type   | Required | Description | Notes |
+|------------|--------|----------|-------------|-------|
+| port_id    | String | Yes      | Unique identifier | Primary Key |
+| un_locode  | String | Yes      | UN/LOCODE | Standardized port identifier |
+| name       | String | Yes      | Port name | e.g., "PIRAEUS" |
+| coordinates| Object | Yes      | Location | Converted from String to GeoJSON |
+| coordinates.longitude | Float  | Yes      | Longitude | e.g., 23.6345 |
+| coordinates.latitude  | Float  | Yes      | Latitude | e.g., 37.9475 |
+| size       | String | Yes      | Port size | Enum: "small", "medium", "large" |
+
+### **Vessels (All Ships)**
+| Field        | Type   | Required | Description | Notes |
+|-------------|--------|----------|-------------|-------|
+| imo         | String | Yes      | IMO number | Primary Key, 7 digits |
+| mmsi        | String | No       | MMSI number | 9 digits |
+| vessel_name | String | Yes      | Vessel name | Cleaned (without flag) |
+| type        | String | Yes      | Vessel type | Standardized categories |
+| flag        | String | No       | Country code | Extracted from name [XX] |
+| metadata.last_updated | ISODate | Yes | Last update time | Automatic timestamp |
+
+### **Events (All Events)**
+| Field       | Type   | Required | Description | Notes |
+|------------|--------|----------|-------------|-------|
+| event_id   | String | Yes      | Unique identifier | Primary Key |
+| imo        | String | Yes      | Vessel reference | Foreign Key to vessels |
+| port_id    | String | Yes      | Port reference | Foreign Key to ports |
+| event_type | String | Yes      | Event type | Enum: "Arrival", "Departure", "Expected" |
+| timestamp  | ISODate | Yes     | Event time | Converted from String |
+| eta        | ISODate | No      | Estimated arrival | Only for "Expected" events |
+| metadata.recorded_at | ISODate | Yes | Recording time | Automatic timestamp |
+
+### **Weather (Future Data)**
+| Field       | Type   | Required | Description | Notes |
+|------------|--------|----------|-------------|-------|
+| port_id    | String | Yes      | Port reference | Foreign Key to ports |
+| timestamp  | ISODate | Yes      | Recording time | - |
+| conditions | Object | Yes      | Weather data | Structured weather info |
+| conditions.temperature | Float | No | Temperature | In Celsius |
+| conditions.wind_speed | Float | No | Wind speed | In knots |
+| conditions.wind_direction | String | No | Wind direction | Cardinal points |
+
+
 ### Current State
 - New database structure designed and tested
 - Code ready in db_structure_split branch
