@@ -2,12 +2,7 @@
 
 ``` json
 
-{
-  "Emergency_Contacts": {
-    "Primary": "migration-lead@company.com",
-    "Day": "sysadmin-day@company.com",
-    "Night": "sysadmin-night@company.com"
-  },
+
   "Critical_Thresholds": {
     "processing_rate": "1000 docs/minute",
     "error_rate": "0.1%",
