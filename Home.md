@@ -74,7 +74,7 @@ flowchart LR
 
 ## 📚 Documentation Index
 ### Technical Documentation
-- [Database Structure Redesign](./Database-Structure-Redesign)
+- [Database Structure Redesign](./Redesign-Database-Structure)
   - Complete database architecture
   - Data flow diagrams
   - Schema definitions
